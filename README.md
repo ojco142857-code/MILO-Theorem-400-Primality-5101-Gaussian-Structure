@@ -1,4 +1,4 @@
-# Logro Matemático #04 — Teorema #400 de MILO (`prime_5101`)
+# Teorema #400 de MILO (`prime_5101`)
 
 ## Español
 

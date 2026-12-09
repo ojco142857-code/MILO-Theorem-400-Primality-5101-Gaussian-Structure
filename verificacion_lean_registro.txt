@@ -1,0 +1,16 @@
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+'MILO.Logro400.prime_5101' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Logro400.prime_5101' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Logro400.certificado_lucas_pratt_y_criba_5101' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Logro400.descomposicion_gaussiana_y_anillo_cociente_5101' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Logro400.reduccion_mod_5101' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Logro400.necesidad_hipotesis_y_unidad_5101' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Logro400.aplicacion_cinco_clases_bloque4_5101' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Logro400.teorema_400_maestro_primalidad_y_reduccion_5101' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+EXIT_CODE_1: 0
+EXIT_CODE_2: 0
+LEAN_ACTIVOS: 0

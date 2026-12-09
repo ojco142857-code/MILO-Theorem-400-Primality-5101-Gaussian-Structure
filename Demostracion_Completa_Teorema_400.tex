@@ -1,0 +1,230 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+\pdfpagewidth=\paperwidth
+\pdfpageheight=\paperheight
+\setlength{\textwidth}{163mm}
+\setlength{\oddsidemargin}{-1.9mm}
+\setlength{\topmargin}{-15mm}
+\setlength{\textheight}{247mm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\abstractname}{Resumen}
+\renewcommand{\contentsname}{Índice}
+\renewcommand{\refname}{Referencias}
+
+\title{Demostración completa del Teorema \#400 de MILO:\\
+Primalidad de $5101$, doble certificación (criba y Lucas--Pratt),\\
+descomposición gaussiana y reducción bilineal en el Bloque 4 de $N_3$}
+\author{Guillermo Antonio Rojas Avilés\\MILO, Honda, Tolima, Colombia\\\url{https://cuadradosmagicos3x3.com/}}
+\date{9 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introducción y alcance del resultado}
+El proyecto MILO estudia la existencia o imposibilidad de una matriz mágica primitiva $3 \times 3$ formada por nueve cuadrados enteros estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$) y distintos con ocho sumas iguales. Cerrados los centros primitivos con a lo sumo dos divisores primos distintos (Niveles $N_1$ y $N_2$), el Nivel 3 ($N_3$) analiza los centros triprimos $E = L^2 = p^{2a} q^{2b} r^{2c}$ ($p, q, r \equiv 1 \pmod 4$ primos distintos). Dentro del Bloque 4 del Código \#3 de $N_3$, la reducción modular de las fases gaussianas depende de trabajar sobre el cuerpo finito $\mathbb{F}_{5101} = \mathbb{Z}/5101\mathbb{Z}$, cuya existencia exige certificar formalmente que $5101$ es primo.
+
+\textbf{Enunciado completo (Teorema \#400 y extensión estructural de cuatro motores).}
+El Teorema \#400 del Índice Maestro de MILO (\texttt{prime\_5101}, línea 58 de \path{Codigo03_MILO4080_661_Bloque4_CierreAmpliado_945421.lean}) establece que el entero natural $5101$ es primo. En este documento demostramos dicho enunciado por \emph{dos métodos aritméticos completamente independientes} (criba exhaustiva con las veinte divisiones euclídeas hasta $\lfloor\sqrt{5101}\rfloor = 71$ y certificado de Lucas--Pratt con raíz primitiva $g = 6$), y desarrollamos paso a paso los cuatro motores algebraicos que conectan \texttt{Nat.Prime 5101} con su papel exacto en el Bloque 4 del Código \#3 de $N_3$:
+\begin{enumerate}
+  \item Primalidad por criba exhaustiva y por el Teorema de Lucas ($5100 = 2^2 \cdot 3 \cdot 5^2 \cdot 17$).
+  \item Construcción del cuerpo $\mathbb{F}_{5101} = \mathbb{Z}/5101\mathbb{Z}$, descomposición gaussiana $5101 = 50^2 + 51^2$, raíz explícita $\iota_0 = 101$ de $-1$ e isomorfismo del Teorema Chino de los Restos $\mathbb{F}_{5101}[X]/(X^2 + 1) \cong \mathbb{F}_{5101} \times \mathbb{F}_{5101}$.
+  \item Reducción bilineal exacta $(D = D' \lor D + D' = 0) \iff (u = 0 \lor v = 0)$ bajo $U \ne 0 \land V \ne 0$, identidades de norma cruzada, necesidad formal de ambas hipótesis mediante contraejemplos explícitos y caracterización del círculo unitario $u^2 + v^2 = 1$.
+  \item Aplicación directa a las cinco clases alcanzables $d_k = 255 k + 2$ ($k \in \{0,1,2,3,4\}$) de la fase $h_{661,5101} = (681, 995)$ empleadas en el Bloque 4 del Código \#3.
+\end{enumerate}
+
+\textbf{Delimitación honesta del alcance.} Esta demostración certifica incondicionalmente la primalidad de $5101$, la estructura del cuerpo $\mathbb{F}_{5101}$ y de su anillo gaussiano cociente, así como la reducción bilineal sobre las cinco clases del Bloque 4. No cierra por sí sola el nivel triprimo $N_3$ ni resuelve el problema general $9/9$ estrictamente positivo ($\omega(E) \ge 4$), ambos abiertos.
+
+\section{Paso 1: Reducción a un conjunto finito y cobertura exhaustiva de la criba}
+Supóngase por contradicción que $5101$ fuera compuesto. Entonces existen enteros naturales $a, b$ tales que
+\[
+5101 = a b \qquad \text{con} \qquad 1 < a \le b.
+\]
+Multiplicando la desigualdad $a \le b$ por $a > 0$ resulta $a^2 \le a b = 5101$. Como
+\[
+71^2 = 5041 < 5101 < 5184 = 72^2,
+\]
+se deduce necesariamente $a \le 71$. Sea $p$ el menor divisor de $a$ estrictamente mayor que $1$ (que existe por el principio del buen orden, pues $a$ mismo pertenece a ese conjunto). Si $p$ fuera compuesto, existiría un divisor propio $d$ con $1 < d < p$ tal que $d \mid p \mid a$, contradiciendo la minimalidad de $p$. Por consiguiente, $p$ es un número primo que divide a $5101$ y cumple $2 \le p \le 71$.
+
+\textbf{Cobertura completa de la criba de Eratóstenes en $[2, 71]$.}
+Todo entero compuesto $n \in [8, 71]$ posee, por el mismo argumento, un divisor primo $s \le \sqrt{n} \le \sqrt{71} < 9$, ya que $9^2 = 81 > 71$. Los únicos primos menores que $9$ son $2, 3, 5$ y $7$. Por lo tanto, un entero $n \in [8, 71]$ es primo si y solo si no es divisible por ninguno de $\{2, 3, 5, 7\}$. En efecto, los $48$ compuestos de $[8, 71]$ quedan exhaustivamente clasificados por su menor divisor primo:
+\begin{itemize}
+  \item \textbf{Múltiplos de $2$ (32 enteros):} $8$, $10$, $12$, $14$, $16$, $18$, $20$, $22$, $24$, $26$, $28$, $30$, $32$, $34$, $36$, $38$, $40$, $42$, $44$, $46$, $48$, $50$, $52$, $54$, $56$, $58$, $60$, $62$, $64$, $66$, $68$, $70$.
+  \item \textbf{Impares múltiplos de $3$ (11 enteros):} $9, 15, 21, 27, 33, 39, 45, 51, 57, 63, 69$.
+  \item \textbf{Coprimos con $6$, múltiplos de $5$ (4 enteros):} $25, 35, 55, 65$.
+  \item \textbf{Coprimos con $30$, múltiplos de $7$ (1 entero):} $49$.
+\end{itemize}
+Sumando los $4$ primos base $\{2, 3, 5, 7\}$, los $16$ enteros restantes en $[8, 71]$ y los $48$ compuestos de $[8, 71]$ más los dos compuestos $4, 6 \in [2, 7]$ se cubre la totalidad de los $70$ enteros de $[2, 71]$ ($4 + 16 + 48 + 2 = 70$). Así, el conjunto de todos los primos $\le 71$ consta exactamente de los \textbf{20 primos} listados en el Paso 2.
+
+\section{Paso 2: Comprobación completa de las veinte divisiones euclídeas}
+Para cada uno de los $20$ primos $p \le 71$ exhibimos la descomposición euclídea única $5101 = p q + r$ con $0 < r < p$:
+
+\begin{center}
+\begin{tabular}{rrrr@{\hspace{12mm}}rrrr}
+\hline
+$p$ & $q$ & $p \cdot q$ & $r$ & $p$ & $q$ & $p \cdot q$ & $r$ \\
+\hline
+2  & 2550 & 5100 &  1 & 31 & 164 & 5084 & 17 \\
+3  & 1700 & 5100 &  1 & 37 & 137 & 5069 & 32 \\
+5  & 1020 & 5100 &  1 & 41 & 124 & 5084 & 17 \\
+7  &  728 & 5096 &  5 & 43 & 118 & 5074 & 27 \\
+11 &  463 & 5093 &  8 & 47 & 108 & 5076 & 25 \\
+13 &  392 & 5096 &  5 & 53 &  96 & 5088 & 13 \\
+17 &  300 & 5100 &  1 & 59 &  86 & 5074 & 27 \\
+19 &  268 & 5092 &  9 & 61 &  83 & 5063 & 38 \\
+23 &  221 & 5083 & 18 & 67 &  76 & 5092 &  9 \\
+29 &  175 & 5075 & 26 & 71 &  71 & 5041 & 60 \\
+\hline
+\end{tabular}
+\end{center}
+
+Si algún primo $p \le 71$ dividiera a $5101$, entonces dividiría también a la diferencia $r = 5101 - p q$. Sin embargo, en las veinte filas se cumple $0 < r < p$, lo cual es imposible porque todo múltiplo positivo de $p$ es al menos $p$. Esto contradice la existencia del divisor primo $p \le 71$ del Paso 1. Por lo tanto, $5101$ es primo. \hfill$\square$
+
+\section{Paso 3: Segunda demostración independiente (certificado de Lucas--Pratt)}
+Como verificación algebraica independiente —y para revelar la razón aritmética por la cual el Bloque 4 del Código \#3 seleccionó el módulo $5101$—, aplicamos el \textbf{Teorema de Lucas (1876)}: un entero $N > 1$ es primo si y solo si existe un entero $g$ tal que $g^{N-1} \equiv 1 \pmod{N}$ y $g^{(N-1)/q} \not\equiv 1 \pmod{N}$ para todo divisor primo $q$ de $N - 1$.
+
+Para $N = 5101$, observamos la factorización completa y sumamente suave de $N - 1$:
+\[
+5101 - 1 = 5100 = 2^2 \cdot 3 \cdot 5^2 \cdot 17 = 4 \cdot 1275.
+\]
+Los divisores primos de $5100$ son exactamente $q \in \{2, 3, 5, 17\}$, con cocientes $5100/q \in \{2550, 1700, 1020, 300\}$. Tomando $g = 6$ y calculando por exponenciación binaria exacta módulo $5101$ (certificado en SymPy y en el Motor 1 de Lean 4), se obtiene:
+
+\begin{center}
+\begin{tabular}{rrrr}
+\hline
+Divisor $q \mid 5100$ & Exponente $e = 5100/q$ & Residuo $6^e \bmod 5101$ & Condición de Lucas \\
+\hline
+--- & $5100$ & $1$    & $6^{5100} \equiv 1 \pmod{5101}$ \\
+$2$  & $2550$ & $5100$ & $5100 \equiv -1 \not\equiv 1 \pmod{5101}$ \\
+$3$  & $1700$ & $3486$ & $3486 \not\equiv 1 \pmod{5101}$ \\
+$5$  & $1020$ & $4646$ & $4646 \not\equiv 1 \pmod{5101}$ \\
+$17$ &  $300$ & $3999$ & $3999 \not\equiv 1 \pmod{5101}$ \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Deducción.} Sea $k = \operatorname{ord}_{5101}(6)$ el orden multiplicativo de $6$ en $(\mathbb{Z}/5101\mathbb{Z})^\times$. Como $6^{5100} \equiv 1 \pmod{5101}$, se tiene $k \mid 5100$. Si $k < 5100$, entonces $5100 / k > 1$ admitiría algún factor primo $q \in \{2, 3, 5, 17\}$, de modo que $k \mid (5100 / q)$ y por tanto $6^{5100/q} \equiv 1 \pmod{5101}$, contradiciendo la tabla anterior. Luego $k = 5100$. Por el teorema de Euler, $k \mid \varphi(5101)$ y $\varphi(5101) \le 5100$, lo que fuerza $\varphi(5101) = 5100 = 5101 - 1$. Así, todo entero en $\{1, \dots, 5100\}$ es coprimo con $5101$, lo que demuestra nuevamente que $5101$ es primo (y que $g = 6$ es su menor raíz primitiva). \hfill$\square$
+
+\textbf{Por qué el Bloque 4 usa $5101$.} En el Bloque 4 del Código \#3 la progresión de exponentes tiene paso $4080 = 2^4 \cdot 3 \cdot 5 \cdot 17$, y el periodo de la fase $h_{661}$ módulo $5101$ divide a $1275 = (5101 - 1)/4 = 3 \cdot 5^2 \cdot 17$. Al compartir los factores $3, 5$ y $17$, se obtiene $\gcd(4080, 1275) = 255$, reduciendo toda la progresión infinita $d = 4080 t + 2$ a exactamente $1275 / 255 = 5$ clases alcanzables módulo $1275$.
+
+\section{Paso 4: Cuerpo $\mathbb{F}_{5101}$, descomposición gaussiana e isomorfismo CRT}
+\textbf{Estructura de cuerpo $\mathbb{F}_{5101} = \mathbb{Z}/5101\mathbb{Z}$.}
+Dado cualquier residuo no nulo $[a] \in \mathbb{Z}/5101\mathbb{Z}$ (con $1 \le a \le 5100$), al ser $5101$ primo resulta $\gcd(a, 5101) = 1$. Por la identidad de Bézout existen enteros $s, t \in \mathbb{Z}$ tales que $s a + t \cdot 5101 = 1$, de donde $[s][a] = [1]$ en $\mathbb{F}_{5101}$. En particular, $\mathbb{F}_{5101}$ es un cuerpo (sin divisores de cero): si $x y = 0$ y $y \ne 0$, multiplicar por $y^{-1}$ implica $x = 0$. Para el factor escalar $2$, la identidad explícita
+\[
+2 \cdot 2551 - 1 \cdot 5101 = 5102 - 5101 = 1
+\]
+certifica que $2 \ne 0$ y $2^{-1} = 2551$ en $\mathbb{F}_{5101}$.
+
+\textbf{Descomposición gaussiana y raíz explícita de $-1$.}
+Como $5101 = 4 \cdot 1275 + 1 \equiv 1 \pmod 4$, el teorema de Fermat--Euler garantiza que $5101$ escinde en $\mathbb{Z}[i]$ como producto de dos primos gaussianos conjugados. Explícitamente:
+\[
+5101 = 50^2 + 51^2 = 2500 + 2601 = (50 + 51 i)(50 - 51 i).
+\]
+Además, el entero $\iota_0 = 101$ satisface exactamente
+\[
+101^2 + 1 = 10201 + 1 = 10202 = 2 \cdot 5101 \implies \iota_0^2 \equiv -1 \pmod{5101}.
+\]
+(Nótese que $51 \cdot 101 = 5151 = 5101 + 50 \equiv 50 \pmod{5101}$, por lo que $\iota_0 \equiv 50 \cdot 51^{-1} \pmod{5101}$ proviene directamente de la descomposición $50^2 + 51^2 = 5101$.)
+
+\textbf{Isomorfismo CRT en $\mathbb{F}_{5101}[X]/(X^2 + 1)$.}
+En el anillo de pares gaussianos $\mathcal{G}_{5101} = \mathbb{F}_{5101} \times \mathbb{F}_{5101}$ equipado con el producto $(u, v) \odot (U, V) = (u U - v V,\; u V + v U)$, definimos la aplicación
+\[
+\psi : \mathcal{G}_{5101} \longrightarrow \mathbb{F}_{5101} \times \mathbb{F}_{5101}, \qquad \psi(u, v) := (u + 101 v,\; u - 101 v).
+\]
+Usando $\iota_0^2 = 101^2 = -1$ en $\mathbb{F}_{5101}$, se verifica directamente (Motor 2 en Lean 4):
+\[
+\begin{aligned}
+(u U - v V) + 101(u V + v U) &= u U + 101 u V + 101 v U + 101^2 v V = (u + 101 v)(U + 101 V), \\
+(u U - v V) - 101(u V + v U) &= u U - 101 u V - 101 v U + 101^2 v V = (u - 101 v)(U - 101 V), \\
+(u + 101 v)(u - 101 v) &= u^2 - 101^2 v^2 = u^2 + v^2 = N(u, v).
+\end{aligned}
+\]
+Como $2 \cdot 101 \ne 0$ en $\mathbb{F}_{5101}$, $\psi$ es un isomorfismo de anillos con inversa $(x, y) \mapsto \big(2^{-1}(x+y),\; (2\cdot 101)^{-1}(x-y)\big)$. Las fases unitarias del Bloque 4 cumplen $N(u, v) = u^2 + v^2 = 1$ en $\mathbb{F}_{5101}$; en efecto, para los generadores del Código \#3:
+\[
+\begin{aligned}
+N(h_{17,5101}) &= 3160^2 + 2735^2 = 17\,465\,825 = 3424 \cdot 5101 + 1 \equiv 1 \pmod{5101}, \\
+N(h_{661,5101}) &= 681^2 + 995^2 = 1\,453\,786 = 285 \cdot 5101 + 1 \equiv 1 \pmod{5101}.
+\end{aligned}
+\]
+
+\section{Paso 5: Reducción bilineal, norma cruzada, necesidad y círculo unitario}
+Dados $z = (u, v)$ y $w = (U, V)$ en $\mathcal{G}_{5101}$, las segundas coordenadas (proyecciones imaginarias) de $z \odot w$ y de $z \odot \overline{w}$ (con $\overline{w} = (U, -V)$) son:
+\[
+D := v U + u V, \qquad D' := v U - u V.
+\]
+En el desarrollo diofántico de ejes de MILO, si $x + i y = (1 + i)\alpha$ con $\alpha = A + i B$, el desplazamiento entero de la pareja opuesta es $D_{\text{eje}} = \frac{y^2 - x^2}{2} = 2 A B = \operatorname{Im}(\alpha^2)$, por lo que la coincidencia hasta signo de dos desplazamientos procedentes de productos conjugados se traduce módulo $5101$ en $D = D' \lor D + D' = 0$.
+
+\textbf{Teorema de reducción bilineal (Motor 3a).} \emph{Si $U \ne 0$ y $V \ne 0$ en $\mathbb{F}_{5101}$, entonces}
+\[
+(D = D' \ \lor \ D + D' = 0) \quad \Longleftrightarrow \quad (u = 0 \ \lor \ v = 0).
+\]
+\emph{Demostración.}
+\begin{enumerate}
+  \item \emph{Caso $D = D'$:} restando resulta $0 = D - D' = (v U + u V) - (v U - u V) = 2 u V$. Como $5101$ es primo impar, $2 \ne 0$ en el cuerpo $\mathbb{F}_{5101}$; por ausencia de divisores de cero (Paso 4) resulta $u V = 0$. Al ser $V \ne 0$, se cancela $V$ y se obtiene $u = 0$.
+  \item \emph{Caso $D + D' = 0$:} sumando resulta $0 = D + D' = (v U + u V) + (v U - u V) = 2 v U$. Cancelando primero $2 \ne 0$ y luego $U \ne 0$ en $\mathbb{F}_{5101}$ se obtiene $v = 0$.
+  \item \emph{Recíproco:} si $u = 0$, entonces $D = v U = D'$; si $v = 0$, entonces $D = u V$ y $D' = -u V$, luego $D + D' = 0$. \hfill$\square$
+\end{enumerate}
+
+\textbf{Identidades de norma cruzada.} Para todos $u, v, U, V \in \mathbb{F}_{5101}$ rigen las identidades de Brahmagupta--Fibonacci:
+\[
+D^2 + (u U - v V)^2 = (u^2 + v^2)(U^2 + V^2), \qquad (D')^2 + (u U + v V)^2 = (u^2 + v^2)(U^2 + V^2).
+\]
+
+\textbf{Necesidad estricta de ambas hipótesis ($U \ne 0$ y $V \ne 0$).} Ninguna de las dos condiciones puede omitirse:
+\begin{itemize}
+  \item Si $V = 0$ y $(u, v, U) = (1, 1, 1)$, entonces $D = 1 = D'$, pero $u = 1 \ne 0$ y $v = 1 \ne 0$.
+  \item Si $U = 0$ y $(u, v, V) = (1, 1, 1)$, entonces $D = 1$, $D' = -1$ y $D + D' = 0$, pero $u = 1 \ne 0$ y $v = 1 \ne 0$.
+\end{itemize}
+
+\textbf{Caracterización en el círculo unitario.} Si además $u^2 + v^2 = 1$ en el cuerpo $\mathbb{F}_{5101}$ (como ocurre para toda potencia de $h_{17,5101}$), entonces $u = 0 \implies v^2 - 1 = (v - 1)(v + 1) = 0 \implies v \in \{1, -1\}$, y simétricamente $v = 0 \implies u \in \{1, -1\}$. Por tanto,
+\[
+(u = 0 \lor v = 0) \iff (u, v) \in \{(1, 0),\ (-1, 0),\ (0, 1),\ (0, -1)\},
+\]
+es decir, únicamente las cuatro unidades gaussianas triviales $\pm 1, \pm i$ anulan una coordenada sobre el círculo unitario (Motor 3b).
+
+\section{Paso 6: Aplicación directa a las cinco clases del Bloque 4 del Código \#3}
+En el Bloque 4 del Código \#3, la progresión $d = 4080 t + 2$ módulo el periodo $1275$ de $h_{661,5101}$ recorre exactamente las cinco clases residuales $d_k = 255 k + 2$ ($k = 0, 1, 2, 3, 4$), pues $\gcd(4080, 1275) = 255$ y $1275 / 255 = 5$. Calculando $(U_k, V_k) = h_{661,5101}^{d_k}$ en $\mathcal{G}_{5101}$ mediante exponenciación binaria exacta (Motor 4 en Lean 4 y SymPy), se obtiene:
+
+\begin{center}
+\small
+\begin{tabular}{rrrrrr}
+\hline
+$k$ & $d_k = 255 k + 2$ & $U_k \in \mathbb{F}_{5101}$ & $V_k \in \mathbb{F}_{5101}$ & $U_k^2 + V_k^2 \bmod 5101$ & $U_k, V_k \ne 0$ \\
+\hline
+0 &    2 & 4240 & 3425 & 1 & Sí \\
+1 &  257 & 3238 & 4307 & 1 & Sí \\
+2 &  512 & 3300 & 1853 & 1 & Sí \\
+3 &  767 & 2348 & 4923 & 1 & Sí \\
+4 & 1022 & 2177 &  795 & 1 & Sí \\
+\hline
+\end{tabular}
+\end{center}
+
+Como en las cinco clases se verifica $U_k \ne 0$ y $V_k \ne 0$, el Teorema de reducción bilineal (Paso 5) se aplica incondicionalmente a toda pareja $(u, v) \in \mathbb{F}_{5101}^2$:
+\[
+\forall k \in \{0,1,2,3,4\},\ \forall u, v \in \mathbb{F}_{5101},\qquad
+(D_k = D'_k \ \lor \ D_k + D'_k = 0) \iff (u = 0 \ \lor \ v = 0).
+\]
+Esto certifica de extremo a extremo el puente algebraico que va desde el Teorema \#400 (\texttt{Nat.Prime 5101}) hasta la eliminación de factores auxiliares en las cinco clases del Bloque 4.
+
+\section{Paso 7: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+El paquete incluye dos módulos Lean 4.36.0 + Mathlib compilados en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{-j 1}, \texttt{EXIT\_CODE=0}, cero \texttt{sorry}, cero \texttt{sorryAx}, sin \texttt{native\_decide}):
+\begin{itemize}
+  \item \texttt{Teorema400Primalidad5101.lean}: extracto puro del Teorema \#400 (\texttt{prime\_5101 : Nat.Prime 5101}).
+  \item \texttt{Teorema400Primalidad5101Verificado.lean}: importa \texttt{prime\_5101}, construye la instancia \texttt{Fact (Nat.Prime 5101)} y certifica los cuatro motores y el Teorema Maestro:
+  \begin{enumerate}
+    \item \path{certificado_lucas_pratt_y_criba_5101} (Motor 1: criba, 20 restos no nulos y Lucas--Pratt con $g = 6$);
+    \item \path{descomposicion_gaussiana_y_anillo_cociente_5101} (Motor 2: $5101 = 50^2 + 51^2$, $\iota_0 = 101$, $2^{-1} = 2551$, isomorfismo CRT y normas unitarias de $h_{17,5101}$ y $h_{661,5101}$);
+    \item \path{reduccion_mod_5101} y \path{necesidad_hipotesis_y_unidad_5101} (Motor 3: equivalencia bilineal, identidades de norma cruzada, contraejemplos de necesidad y círculo unitario);
+    \item \path{aplicacion_cinco_clases_bloque4_5101} (Motor 4: las cinco clases $d_k = 255k + 2$ del Bloque 4);
+    \item \path{teorema_400_maestro_primalidad_y_reduccion_5101} (Teorema Maestro unificado).
+  \end{enumerate}
+\end{itemize}
+Todas las declaraciones dependen exclusivamente de los axiomas estándar \texttt{propext}, \texttt{Classical.choice} y \texttt{Quot.sound}.
+
+\textbf{Alcance honesto.} Este paquete demuestra y formaliza la primalidad de $5101$, su estructura gaussiana y la reducción bilineal sobre las cinco clases alcanzables de $h_{661,5101}$ en $\mathbb{F}_{5101}$. El cierre completo de las configuraciones de $N_3$ requiere los demás bloques y certificados del proyecto MILO; tanto el cierre global de $N_3$ como el problema general $9/9$ ($\omega(E) \ge 4$) permanecen abiertos.
+
+\end{document}

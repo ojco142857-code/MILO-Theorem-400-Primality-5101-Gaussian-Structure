@@ -1,0 +1,123 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+\pdfpagewidth=\paperwidth
+\pdfpageheight=\paperheight
+\setlength{\textwidth}{163mm}
+\setlength{\oddsidemargin}{-1.9mm}
+\setlength{\topmargin}{-15mm}
+\setlength{\textheight}{247mm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\abstractname}{Resumen}
+\renewcommand{\refname}{Referencias}
+
+\title{Certificación aritmética y estructura gaussiana del módulo auxiliar $5101$\\
+en el Nivel 3 del proyecto MILO\\[4pt]\large Teorema \#400 del Índice Maestro (\texttt{prime\_5101})}
+\author{Guillermo Antonio Rojas Avilés\\MILO, Honda, Tolima, Colombia\\\url{https://cuadradosmagicos3x3.com/}}
+\date{9 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+En el marco de la investigación del Nivel 3 ($N_3$) del proyecto MILO sobre cuadrados mágicos primitivos de orden tres con nueve cuadrados enteros positivos distintos y centro triprimo $E = p^{2a}q^{2b}r^{2c}$, el Bloque 4 del Código \#3 utiliza el módulo $5101$ para analizar condiciones de compatibilidad entre desplazamientos generados por fases gaussianas. El Teorema \#400 del Índice Maestro (\texttt{prime\_5101}) certifica formalmente que $5101$ es primo, suministrando la instancia de cuerpo $\mathbb{F}_{5101} = \mathbb{Z}/5101\mathbb{Z}$ que habilita la cancelación exacta de factores no nulos. En este artículo presentamos dos pruebas independientes de la primalidad de $5101$ (criba exhaustiva hasta $71$ con las veinte divisiones euclídeas y certificado de Lucas--Pratt con raíz primitiva $g = 6$ sobre $5100 = 2^2 \cdot 3 \cdot 5^2 \cdot 17$), explicitamos su descomposición gaussiana $5101 = 50^2 + 51^2$ con $\iota_0 = 101$ ($\iota_0^2 \equiv -1$) y el isomorfismo $\mathbb{F}_{5101}[X]/(X^2+1) \cong \mathbb{F}_{5101}\times\mathbb{F}_{5101}$, probamos la reducción bilineal exacta junto con la necesidad de ambas hipótesis de no anulación y el carácter rígido del círculo unitario, y mostramos su aplicación directa a las cinco clases alcanzables $d_k = 255k+2$ de $h_{661,5101}$ en el Bloque 4. Todos los resultados quedan verificados en Lean 4.36.0 + Mathlib sin \texttt{sorry} ni \texttt{native\_decide}.
+\end{abstract}
+
+\textbf{Palabras clave.} Cuadrados mágicos de cuadrados, centros triprimos ($N_3$), primalidad de $5101$, certificado de Lucas--Pratt, enteros gaussianos, reducción bilineal, verificación formal en Lean 4.
+
+\section{Introducción y alcance del resultado}
+El problema de determinar si existe una matriz mágica primitiva $3 \times 3$ cuyas nueve entradas son cuadrados enteros estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$) y distintos, con ocho sumas mágicas iguales (tres filas, tres columnas y dos diagonales), permanece abierto. Su estudio contemporáneo se articula en torno a la formulación elíptica de Bremner \cite{bremner}, la aritmética en enteros gaussianos y anillos finitos de Cain \cite{cain}, las construcciones de cuadrados mágicos de potencias en órdenes $\ge 4$ de Rome y Yamagishi \cite{rome} y la geometría algebraica de la superficie asociada investigada por Auel y Singer \cite{auel}.
+
+En el proyecto MILO quedaron previamente excluidos los centros primitivos con a lo sumo dos divisores primos distintos (Niveles $N_1$ y $N_2$), obligando a toda hipotética solución primitiva $9/9$ a poseer casilla central $E = L^2$ con $\omega(L) \ge 3$ factores primos distintos, todos congruentes con $1 \pmod 4$. En el Nivel 3 ($N_3$), donde el centro es triprimo ($L = p^a q^b r^c$ con $p, q, r \equiv 1 \pmod 4$ primos distintos y exponentes positivos), sumar las cuatro líneas que atraviesan el centro arroja $4 M = 3 M + 3 E$, es decir, $M = 3 E$, por lo que cada pareja de casillas diametralmente opuestas satisface $x^2 + y^2 = 2 E$ con desplazamiento $D = (y^2 - x^2)/2$ ($0 < |D| < E$). Escribiendo $x + i y = (1 + i)(A + i B)$ en $\mathbb{Z}[i]$ se obtiene $x = A - B$, $y = A + B$ y
+\[
+D = \frac{(A + B)^2 - (A - B)^2}{2} = 2 A B = \operatorname{Im}\!\big((A + i B)^2\big).
+\]
+De este modo, las condiciones de compatibilidad entre ejes en el Bloque 4 del Código \#3 de $N_3$ se reducen a igualdades (hasta signo) entre partes imaginarias de productos de fases gaussianas unitarias módulo primos auxiliares $s \equiv 1 \pmod 4$, entre los cuales desempeña un papel estructural el módulo $s = 5101$. Este artículo desarrolla la demostración completa y la verificación formal íntegra del \textbf{Teorema \#400} del Índice Maestro de MILO (\texttt{prime\_5101}, \cite{bloque}):
+
+\medskip
+\textbf{Teorema (Teorema \#400 — \texttt{prime\_5101} y extensión estructural).}
+\emph{El entero natural $5101$ es primo. En consecuencia, $\mathbb{F}_{5101} = \mathbb{Z}/5101\mathbb{Z}$ es un cuerpo en el que $5101 = 50^2 + 51^2$ escinde con raíz explícita $\iota_0 = 101$ de $-1$ e isomorfismo $\mathbb{F}_{5101}[X]/(X^2+1) \cong \mathbb{F}_{5101} \times \mathbb{F}_{5101}$, y la reducción bilineal exacta $(D = D' \lor D + D' = 0) \iff (u = 0 \lor v = 0)$ rige uniformemente sobre las cinco clases alcanzables $d_k = 255 k + 2$ ($k \in \{0,1,2,3,4\}$) de la fase $h_{661,5101} = (681, 995)$ en el Bloque 4 del Código \#3.}
+\medskip
+
+\textbf{Delimitación honesta del alcance.} Este resultado certifica de manera incondicional y doblemente redundante la primalidad del módulo auxiliar $5101$, su estructura de cuerpo y anillo gaussiano cociente, y la validez exacta de la reducción bilineal sobre las cinco clases del Bloque 4 del Código \#3. Constituye un eslabón formal necesario dentro del aparato modular de $N_3$, pero no cierra por sí solo el nivel triprimo $N_3$ ni resuelve el problema general $9/9$ estrictamente positivo ($\omega(E) \ge 4$), los cuales permanecen abiertos.
+
+\section{Doble certificación de primalidad: criba exhaustiva y Lucas--Pratt}
+Para dotar al Teorema \#400 de una verificación autónoma doblemente redundante, demostramos \texttt{Nat.Prime 5101} por dos vías independientes (desarrolladas en detalle en la demostración adjunta \cite{dem}):
+
+\begin{enumerate}
+  \item \textbf{Criba exhaustiva hasta $\lfloor\sqrt{5101}\rfloor = 71$.} Como $71^2 = 5041 < 5101 < 5184 = 72^2$, todo compuesto igual a $5101$ tendría un factor primo $p \le 71$. Filtrando los múltiplos de $\{2, 3, 5, 7\}$ en $[8, 71]$ se obtienen exactamente los veinte primos
+  \[
+  \{2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71\}.
+  \]
+  Las veinte divisiones euclídeas $5101 = p q + r$ arrojan restos estrictamente comprendidos entre $1$ y $p - 1$ (desde $5101 = 2\cdot 2550 + 1$ hasta $5101 = 71\cdot 71 + 60$), descartando todo divisor propio.
+  \item \textbf{Certificado de Lucas--Pratt en $(\mathbb{Z}/5101\mathbb{Z})^\times$.} Como $5101 - 1 = 5100 = 2^2 \cdot 3 \cdot 5^2 \cdot 17$, el generador $g = 6$ satisface
+  \[
+  6^{5100} \equiv 1, \quad 6^{2550} \equiv 5100, \quad 6^{1700} \equiv 3486, \quad 6^{1020} \equiv 4646, \quad 6^{300} \equiv 3999 \pmod{5101}.
+  \]
+  Ninguna de las cuatro potencias maximales $6^{5100/q}$ ($q \in \{2,3,5,17\}$) es congruente con $1$, luego $\operatorname{ord}_{5101}(6) = 5100$, lo que fuerza $\varphi(5101) = 5100$ y certifica nuevamente la primalidad de $5101$.
+\end{enumerate}
+
+La factorización $5100 = 4 \cdot 1275$ ($1275 = 3 \cdot 5^2 \cdot 17$) explica además por qué el Bloque 4 eligió $5101$: su grupo unitario comparte los factores $3, 5$ y $17$ con el paso $4080 = 2^4 \cdot 3 \cdot 5 \cdot 17$ de la progresión de exponentes, produciendo $\gcd(4080, 1275) = 255$ y comprimiendo toda la familia infinita $d = 4080 t + 2$ en únicamente $1275/255 = 5$ clases residuales.
+
+\section{Descomposición gaussiana e isomorfismo en $\mathbb{F}_{5101}$}
+Al ser $5101 \equiv 1 \pmod 4$, el primo se descompone en enteros gaussianos como
+\[
+5101 = 50^2 + 51^2 = (50 + 51 i)(50 - 51 i),
+\]
+y la congruencia $101^2 + 1 = 10202 = 2 \cdot 5101$ proporciona la raíz explícita $\iota_0 = 101$ de $-1$ en $\mathbb{F}_{5101}$ (junto con $2^{-1} = 2551$). El homomorfismo
+\[
+\psi : \mathcal{G}_{5101} \longrightarrow \mathbb{F}_{5101} \times \mathbb{F}_{5101}, \qquad \psi(u, v) = (u + 101 v,\; u - 101 v),
+\]
+es un isomorfismo de anillos que respeta la multiplicación gaussiana $(u, v) \odot (U, V) = (u U - v V,\; u V + v U)$ y factoriza la norma como $u^2 + v^2 = (u + 101 v)(u - 101 v)$. Las dos fases base del Bloque 4 en $\mathbb{F}_{5101}$, $h_{17,5101} = (3160, 2735)$ y $h_{661,5101} = (681, 995)$, pertenecen ambas al círculo unitario $u^2 + v^2 \equiv 1 \pmod{5101}$.
+
+\section{Reducción bilineal exacta, necesidad y aplicación al Bloque 4}
+Para $z = (u, v)$ y $w = (U, V)$ en $\mathcal{G}_{5101}$, sean $D = v U + u V$ y $D' = v U - u V$ las proyecciones imaginarias de $z \odot w$ y $z \odot \overline{w}$. Sus combinaciones lineales $D - D' = 2 u V$ y $D + D' = 2 v U$ permiten deducir en el cuerpo $\mathbb{F}_{5101}$:
+
+\medskip
+\textbf{Proposición (Reducción bilineal y rigidez unitaria).} \emph{Si $U \ne 0$ y $V \ne 0$ en $\mathbb{F}_{5101}$, entonces}
+\[
+(D = D' \ \lor \ D + D' = 0) \quad \Longleftrightarrow \quad (u = 0 \ \lor \ v = 0).
+\]
+\emph{Además, ambas hipótesis $U \ne 0$ y $V \ne 0$ son estrictamente necesarias (contraejemplos $(u,v,U,V) = (1,1,1,0)$ y $(1,1,0,1)$), se cumplen las identidades de norma cruzada $D^2 + (uU - vV)^2 = (D')^2 + (uU + vV)^2 = (u^2+v^2)(U^2+V^2)$, y si $u^2 + v^2 = 1$ la conclusión $u = 0 \lor v = 0$ restringe $(u, v)$ exactamente a las cuatro unidades triviales $(\pm 1, 0)$ y $(0, \pm 1)$.}
+\medskip
+
+Al evaluar las cinco clases alcanzables $d_k = 255 k + 2$ ($k \in \{0,1,2,3,4\}$) de $h_{661,5101}$ en $\mathcal{G}_{5101}$ se obtienen los pares unitarios
+\[
+(4240, 3425),\quad (3238, 4307),\quad (3300, 1853),\quad (2348, 4923),\quad (2177, 795),
+\]
+todos con $U_k \ne 0$, $V_k \ne 0$ y $U_k^2 + V_k^2 = 1$ en $\mathbb{F}_{5101}$. En consecuencia, la reducción bilineal se aplica de manera uniforme sobre las cinco clases del Bloque 4.
+
+\section{Arquitectura de verificación formal en Lean 4.36.0 y alcance}
+El paquete adjunto en \path{04_Teorema_400_Primalidad_5101/} separa el extracto puro del Teorema \#400 (\texttt{Teorema400Primalidad5101.lean}) del módulo extendido (\texttt{Teorema400Primalidad5101Verificado.lean}), ambos compilados en serie con Lean 4.36.0 + Mathlib (\texttt{EXIT\_CODE=0}, cero \texttt{sorry}, sin \texttt{native\_decide}, exclusivamente sobre los axiomas \texttt{propext}, \texttt{Classical.choice} y \texttt{Quot.sound}):
+
+\begin{center}
+\footnotesize
+\begin{tabular}{ll}
+\hline
+Declaración certificada en Lean 4 & Contenido matemático \\
+\hline
+\texttt{prime\_5101} & Teorema \#400 puro: \texttt{Nat.Prime 5101} \\
+\texttt{certificado\_lucas\_pratt\_y\_criba\_5101} & Motor 1: criba, 20 restos y Lucas--Pratt ($g = 6$) \\
+\texttt{descomposicion\_gaussiana\_y\_anillo\_cociente\_5101} & Motor 2: $50^2+51^2$, $\iota_0 = 101$, CRT y normas \\
+\texttt{reduccion\_mod\_5101} & Motor 3a: equivalencia bilineal sobre $\mathbb{F}_{5101}$ \\
+\texttt{necesidad\_hipotesis\_y\_unidad\_5101} & Motor 3b: normas cruzadas, contraejemplos y unidad \\
+\texttt{aplicacion\_cinco\_clases\_bloque4\_5101} & Motor 4: 5 clases $d_k = 255k+2$ de $h_{661,5101}$ \\
+\texttt{teorema\_400\_maestro\_primalidad\_y\_reduccion\_5101} & Teorema Maestro unificado del Logro \#04 \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Alcance.} Los resultados certificados cubren la primalidad de $5101$, su aritmética gaussiana y la reducción bilineal en las cinco clases del Bloque 4; el cierre global de $N_3$ y el problema general $9/9$ ($\omega(E) \ge 4$) permanecen abiertos.
+
+\begin{thebibliography}{9}
+\bibitem{bremner} A. Bremner, \emph{On squares of squares}, Acta Arithmetica 88 (1999), 289--297. \url{https://matwbn.icm.edu.pl/ksiazki/aa/aa88/aa8837.pdf}.
+\bibitem{cain} O. Cain, \emph{Gaussian Integers, Rings, Finite Fields, and the Magic Square of Squares}, arXiv:1908.03236 (2019). \url{https://arxiv.org/abs/1908.03236}.
+\bibitem{rome} N. Rome y S. Yamagishi, \emph{On the existence of magic squares of powers}, Research in Number Theory 11, 91 (2025). \url{https://doi.org/10.1007/s40993-025-00671-5}.
+\bibitem{auel} A. Auel y B. Singer, \emph{The algebraic geometry of 3-by-3 magic squares of squares}, arXiv:2609.09351 (2026). \url{https://arxiv.org/abs/2609.09351}.
+\bibitem{bloque} Sistema MILO. Índice Maestro de Teoremas, entrada \#400. Código \#3, Bloque 4, \path{FORMAL_N3/Codigo03_MILO4080_661_Bloque4_CierreAmpliado_945421.lean}, declaración \texttt{prime\_5101} (línea 58).
+\bibitem{dem} G. A. Rojas Avilés (Sistema MILO). \emph{Demostración completa del Teorema \#400 de MILO}. Documento adjunto del paquete \path{04_Teorema_400_Primalidad_5101}.
+\end{thebibliography}
+\end{document}

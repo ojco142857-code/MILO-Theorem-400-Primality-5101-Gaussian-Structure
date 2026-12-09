@@ -1,0 +1,27 @@
+VERIFICACION FINAL EN LEAN 4.36.0 + MATHLIB — LOGRO #04 (TEOREMA #400)
+=======================================================================
+Carpeta: F:\DEMOSTRACION\LOGROS_MATEMATICOS\04_Teorema_400_Primalidad_5101
+Fecha y hora (Honda, Tolima): 2026-12-09 12:12 (-05:00)
+Toolchain: Lean 4.36.0 (leanprover/lean4:v4.36.0) + Mathlib local (fc4f59e577feb1a4956671bc04ac18aaaf8cd842)
+Ejecucion: estrictamente en serie (LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS: 0)
+
+Comandos ejecutados:
+  1. lean -j 1 -o /tmp/lean_logro400/Teorema400Primalidad5101.olean Teorema400Primalidad5101.lean
+     -> EXIT_CODE_1: 0 (0 errores, 0 warnings)
+  2. lean -j 1 Teorema400Primalidad5101Verificado.lean
+     -> EXIT_CODE_2: 0 (0 errores, 0 warnings)
+
+Declaraciones certificadas (7/7 sobre axiomas estandar [propext, Classical.choice, Quot.sound]):
+  - MILO.Logro400.prime_5101
+  - MILO.Logro400.certificado_lucas_pratt_y_criba_5101
+  - MILO.Logro400.descomposicion_gaussiana_y_anillo_cociente_5101
+  - MILO.Logro400.reduccion_mod_5101
+  - MILO.Logro400.necesidad_hipotesis_y_unidad_5101
+  - MILO.Logro400.aplicacion_cinco_clases_bloque4_5101
+  - MILO.Logro400.teorema_400_maestro_primalidad_y_reduccion_5101
+
+Cero sorry, cero sorryAx, sin native_decide.
+Contraste exacto SymPy 1.14.0: 20 primos <= 71 con 20 divisiones euclideas exactas, certificado
+de Lucas-Pratt (g = 6, 5100 = 2^2 * 3 * 5^2 * 17), descomposicion 5101 = 50^2 + 51^2, raiz
+sqrt(-1) = 101 mod 5101, normas unitarias de h17_5101 y h661_5101, y las 5 clases d_k = 255k + 2.
+Documentos PDF compilados en directorio temporal con MiKTeX (3 pasadas, 0 errores, 0 overfull).
